@@ -1,0 +1,538 @@
+
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ReviewGameDotCom</title>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/x-icon" href="logo.png">
+
+  <!-- ✅ เพิ่ม AOS CSS -->
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+  <style>
+    /* ========== GLOBAL ========== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Courier New', Courier, monospace;
+    }
+
+    body {
+      background: #0d0d0d;
+      color: #f1f1f1;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    /* ========== HEADER ========== */
+    header {
+      background: rgba(20, 20, 20, 0.95);
+      backdrop-filter: blur(6px);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid #222;
+      animation: fadeInDown 1s ease-out;
+    }
+
+    header h1 {
+      color: #ff6b6b;
+      font-size: 1.8rem;
+      letter-spacing: 1px;
+      transition: 0.3s;
+    }
+
+    header h1:hover {
+      transform: scale(1.05);
+      -webkit-text-stroke: 1px #ff3d3d;
+    }
+
+    nav a {
+      color: #eee;
+      margin-left: 1.5rem;
+      font-weight: 500;
+      transition: 0.3s;
+    }
+
+    nav a:hover {
+      color: #ff6b6b;
+      transform: scale(1.05);
+    }
+
+    /* ========== HERO ========== */
+    .hero {
+      background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.7)),
+        url('https://source.unsplash.com/1600x900/?gaming,cyberpunk') center/cover no-repeat;
+      height: 70vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      color: #fff;
+      animation: fadeIn 1.5s ease-in;
+    }
+
+    .hero h2 {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      text-shadow: 2px 2px 8px #000;
+      animation: floatText 3s ease-in-out infinite;
+    }
+
+    .hero p {
+      font-size: 1.2rem;
+      text-shadow: 1px 1px 6px #000;
+      color: #ddd;
+      animation: fadeInUp 1.8s ease-in;
+    }
+
+    /* ========== SECTIONS ========== */
+    .section {
+      padding: 4rem 2rem;
+      max-width: 1200px;
+      margin: auto;
+    }
+
+    .section h3 {
+      text-align: center;
+      margin-bottom: 2.5rem;
+      font-size: 2.2rem;
+      color: #ff6b6b;
+      animation: fadeInDown 1s ease-in-out;
+    }
+
+    /* ========== CARDS ========== */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 2rem;
+    }
+
+    .card {
+      background: #1b1b1b;
+      border-radius: 15px;
+      overflow: hidden;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      transform: translateY(30px);
+    }
+
+    .aos-animate.card {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .card:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.6);
+    }
+
+    .card img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      transition: 0.3s;
+    }
+
+    .card img:hover {
+      filter: brightness(1.15);
+    }
+
+    .card-content {
+      padding: 1.2rem;
+    }
+
+    .card-content h4 {
+      color: #ff6b6b;
+      margin-bottom: 0.5rem;
+      font-size: 1.2rem;
+    }
+
+    .card-content p {
+      color: #ccc;
+      font-size: 0.95rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .rating {
+      color: #ffd700;
+      font-weight: 600;
+    }
+
+    /* ========== BUTTONS ========== */
+    .btn {
+      background: #ff6b6b;
+      color: white;
+      padding: 0.8rem 2rem;
+      border-radius: 6px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .btn:hover {
+      background: #ff3d3d;
+      transform: translateY(-2px) scale(1.05);
+    }
+
+    /* ========== REVIEW FORM POPUP ========== */
+    #reviewFormContainer {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      justify-content: center;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(8px);
+      z-index: 1000;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .review-form {
+      background: #1f1f1f;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+      width: 90%;
+      max-width: 550px;
+      animation: popup 0.4s ease-out;
+    }
+
+    .review-form h4 {
+      color: #ff6b6b;
+      margin-bottom: 1.2rem;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    .review-form input,
+    .review-form textarea {
+      width: 100%;
+      padding: 0.8rem;
+      margin-bottom: 1rem;
+      border-radius: 6px;
+      border: none;
+      outline: none;
+      background: #2a2a2a;
+      color: #fff;
+      font-size: 1rem;
+      transition: 0.3s;
+    }
+
+    .review-form input:focus,
+    .review-form textarea:focus {
+      background: #333;
+      box-shadow: 0 0 5px #ff6b6b;
+    }
+
+    #closeform {
+      background: #555;
+    }
+
+    #closeform:hover {
+      background: #777;
+    }
+
+    /* ========== CONTACT & FOOTER ========== */
+    footer {
+      background: #1a1a1a;
+      color: #aaa;
+      text-align: center;
+      padding: 2rem;
+      margin-top: 3rem;
+      font-size: 0.9rem;
+      border-top: 1px solid #333;
+      animation: fadeInUp 1.2s ease-in;
+    }
+
+    footer a {
+      color: #ff6b6b;
+      font-weight: 600;
+      transition: 0.3s;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+      color: #ff3d3d;
+    }
+
+    /* ========== ANIMATIONS ========== */
+    @keyframes popup {
+      from {
+        transform: scale(0.8);
+        opacity: 0;
+      }
+
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes fadeInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes floatText {
+      0% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-10px);
+      }
+
+      100% {
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .hero h2 {
+        font-size: 2.2rem;
+      }
+
+      nav a {
+        margin-left: 1rem;
+        font-size: 0.9rem;
+      }
+    }
+
+    .delete-btn {
+      background: #ff4444;
+      margin-top: 0.5rem;
+      width: 100%;
+    }
+
+    .delete-btn:hover {
+      background: #cc0000;
+    }
+
+    #contact a {
+      color: #ff6b6b;
+      font-weight: 600;
+      transition: 0.5s;
+      display: inline-block;
+    }
+
+    #contact a:hover {
+      text-decoration: underline;
+      transform: rotateZ(360deg) scale(1.2);
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>ReviewGameDotCom</h1>
+    <nav>
+      <a href="https://www.youtube.com/watch?v=oPLObjVAvIU" target="_blank">น่ากด</a>
+      <a href="#reviews">รีวิวเกม</a>
+      <a href="#contact">ติดต่อ</a>
+      <a id="addReviewBtn" style="cursor:pointer;">➕ เพิ่มรีวิว</a>
+    </nav>
+  </header>
+
+  <section class="hero" data-aos="zoom-in">
+    <h2>รวมรีวิวเกมสุดมันส์ทั่วโลก</h2>
+    <p>ค้นหาเกมใหม่ที่คุณจะหลงรัก พร้อมคะแนนจากเหล่าเกมเมอร์ตัวจริง</p>
+  </section>
+
+  <!-- ฟอร์มเพิ่มรีวิว -->
+  <section class="section">
+    <div id="reviewFormContainer">
+      <div class="review-form">
+        <h4>ฟอร์มเพิ่มรีวิวเกม</h4>
+        <input type="text" id="gameTitle" placeholder="ชื่อเกม">
+        <input type="text" id="gameImg" placeholder="URL รูปภาพ">
+        <input type="text" id="gameDesc" placeholder="คำอธิบายเกม" maxlength="300">
+        <input type="number" id="gameRating" placeholder="0-5" min="0" max="5">
+        <div style="text-align:center;">
+          <button id="submitReview" class="btn">บันทึก</button>
+          <button id="closeform" class="btn">ปิด</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="reviews" data-aos="fade-up">
+    <h3>รีวิวเกมล่าสุด</h3>
+    <div class="cards"></div>
+  </section>
+
+  <section class="section" id="contact" data-aos="fade-right">
+    <h3>ติดต่อเพื่อนผม</h3>
+    <p style="text-align:center;">🅾 ig: <a href="https://www.instagram.com/kqmq_rd/">kqmq_rd</a> | ⓕ facebook: <a
+        href="https://www.facebook.com/kamaruding.ingding.3?locale=th_TH">Kamaruding Ingding</a> </p>
+    <p style="text-align:center;">🅾 ig: <a href="https://www.instagram.com/robilesduwana/">robilesduwana</a> |ⓕ
+      facebook: <a href="https://www.facebook.com/robiless.mutiyu?locale=th_TH">Robilesduwana Mutiyu</a> </p>
+    <p style="text-align:center;">🅾 ig: <a href="https://www.instagram.com/ied_a2/">ied_a2</a> | ⓕ facebook: <a
+        href="https://www.facebook.com/faizal.manla.9?locale=th_TH">Faizal Manla</a> </p>
+    <p style="text-align:center;">🅾 ig: <a href="https://www.instagram.com/_.sxkriin/">_.sxkriin</a> | ⓕ facebook: <a
+        href="https://www.facebook.com/s.sakrin.m.saraarlee?locale=th_TH">S-sakrin M Saraarlee </a> </p>
+    <p style="text-align:center;">🅾 ig: <a href="https://www.instagram.com/muham_m2512/">muham_m2512</a> | ⓕ facebook:
+      <a href="https://www.facebook.com/muhammadnur.arwae?locale=th_TH">Muhammadnur Arwae </a> </p>
+    <p style="text-align:center;">🅾 ig: <a href="https://www.instagram.com/_fuislam/">_fuislam</a> | ⓕ facebook: <a
+        href="https://www.facebook.com/fwr.aslam?locale=th_TH">فور اسلام </a> </p>
+  </section>
+
+  <footer>
+    &copy; 2025 ReviewGameDotCom. สงวนลิขสิทธิ์.
+    <p>🅾 ig: <a href="https://www.instagram.com/_ping_dl/">_ping_dl</a> | ⓕ facebook: <a
+        href="https://www.facebook.com/arifin.doleng.3?locale=th_TH">Arifin Doleng</a></p>
+    <span style="color: #ff6b6b;">Mr.Arifin dorleng 6620310030</span>
+  </footer>
+
+  <!-- ✅ สคริปต์ AOS -->
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  <script>
+    AOS.init({
+      duration: 1000,
+      once: true,
+      offset: 100
+    });
+
+    const addReviewBtn = document.getElementById('addReviewBtn');
+    const reviewFormContainer = document.getElementById('reviewFormContainer');
+    const submitReview = document.getElementById('submitReview');
+    const cardsContainer = document.querySelector('#reviews .cards');
+    const closeForm = document.getElementById('closeform');
+
+    // โหลดรีวิวจาก localStorage
+    let reviews = JSON.parse(localStorage.getItem('reviews'));
+
+    if (!reviews || reviews.length === 0) {
+      reviews = [
+        { title: "Don't Starve Together", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcThy2sKVbiNnnuvljJ2tvnoZCIJu4UN4EpijA&s", desc: "เป็นเกมเอาชีวิตรอดที่ยากจัดๆไม่รู้จะยากไปไหนสร้างให้ใครเล่นคับเนี้ยเเต่ก็ถ้าผ่านช่วงเเรกๆมาได้จะได้เจอกับความยากที่มาในรูปเเบบอื่นอีกมากมาย", starRating: "⭐️⭐️⭐️⭐️☆ 4/5" },
+        { title: "Hollow Knight Silksong", img: "https://assets.nintendo.com/image/upload/q_auto:best/f_auto/dpr_2.0/store/software/switch2/70010000105851/8787627be7f26ae7984456ffd9af17bea845032cebbf59fe6eeb596dea6bb20e", desc: "เป็นเกมที่หลายคนรอคอยภาคต่อของ Hollow Knight ที่จะได้เล่นเป็น Hornet ตัวละครที่หลายคนชื่นชอบ ผู้เล่นจะได้สำรวจโลกใหม่ที่เต็มไปด้วยความท้าทายและบอสใหม่ๆ ถ้าถามว่าเล่นจบหรือยัง ก็ต้องบอกว่า ยังไม่จบนะครับ เพราะเกมแม่งยากชิบหาย", starRating: "⭐️⭐️⭐️⭐️⭐️ 5/5" },
+        { title: "Terraria", img: "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/105600/header.jpg?t=1731252354", desc: "เป็นเกมแนว sandbox 2D ที่ให้ผู้เล่นได้สร้างและสำรวจโลกที่ไม่มีที่สิ้นสุดมีระบบการต่อสู้กับมอนสเตอร์ การขุดแร่ และการสร้างสิ่งต่างๆ มากมาย และที่สำคัญมี modให้เล่นเยอะมาก ตัวอย่างเช่น calamity mod ที่เพิ่มบอสและไอเทมใหม่ๆ เข้าไปในเกมเพียบ", starRating: "⭐️⭐️⭐️⭐️⭐️ 5/5" },
+        { title: "Hollow Knight", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQAmhXl-5uuLpyoE44-BIZoYn2rBSIjFkZbpg&s", desc: "เป็นเกมแนว metroidvania ที่มีกราฟิกสวยงามพร้อมกับแผนที่กว้างใหญ่ให้สำรวจ ผสมความเป็น souls-like ที่มีบอสสุดโหดให้ได้ไปตายเกิดวนเวียนเป็นร้อยๆรอบ เสียจอยเป็น10ๆครั้งกว่าจะผ่านได้ แต่พอผ่านได้แล้วมันรู้สึกดีมากๆเลยละบอกตรงๆ", starRating: "⭐️⭐️⭐️⭐️⭐️ 5/5" }
+      ];
+      localStorage.setItem('reviews', JSON.stringify(reviews));
+    }
+
+    function displayReviews() {
+      cardsContainer.innerHTML = '';
+
+      reviews.forEach((review, index) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.setAttribute('data-aos', 'fade-up');
+        card.innerHTML = `
+          <img src="${review.img}" alt="${review.title}">
+          <div class="card-content">
+            <h4>${review.title}</h4>
+            <p>${review.desc}</p>
+            <p class="rating">${review.starRating}</p>
+            <button class="btn delete-btn" data-index="${index}">🗑 ลบ</button>
+          </div>`;
+        cardsContainer.prepend(card);
+      });
+
+      // Event ปุ่มลบ
+      document.querySelectorAll('.delete-btn').forEach(btn => {
+        btn.addEventListener('click', e => {
+          const index = e.target.getAttribute('data-index');
+          deleteReview(index);
+        });
+      });
+
+      AOS.refresh(); // รีเฟรช AOS
+    }
+
+    function deleteReview(index) {
+      if (confirm('ต้องการลบรีวิวนี้จริงหรือไม่?')) {
+        reviews.splice(index, 1);
+        localStorage.setItem('reviews', JSON.stringify(reviews));
+        displayReviews();
+      }
+    }
+
+    // แสดงรีวิว
+    displayReviews();
+
+    addReviewBtn.addEventListener('click', () => {
+      reviewFormContainer.style.display = 'flex';
+    });
+
+    closeForm.addEventListener('click', () => {
+      reviewFormContainer.style.display = 'none';
+    });
+
+    submitReview.addEventListener('click', () => {
+      const title = document.getElementById('gameTitle').value.trim();
+      const img = document.getElementById('gameImg').value.trim();
+      const desc = document.getElementById('gameDesc').value.trim();
+      const rating = document.getElementById('gameRating').value.trim();
+
+      if (!title || !img || !desc || !rating) {
+        alert('กรุณากรอกข้อมูลให้ครบถ้วน');
+        return;
+      }
+
+      const starRating = '⭐️'.repeat(rating) + ' ' + rating + '/5';
+      reviews.push({ title, img, desc, starRating });
+      localStorage.setItem('reviews', JSON.stringify(reviews));
+      displayReviews();
+
+      // รีเซ็ตฟอร์ม
+      document.getElementById('gameTitle').value = '';
+      document.getElementById('gameImg').value = '';
+      document.getElementById('gameDesc').value = '';
+      document.getElementById('gameRating').value = '';
+      reviewFormContainer.style.display = 'none';
+    });
+  </script>
+</body>
+
+</html>
